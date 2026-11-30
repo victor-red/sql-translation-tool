@@ -5,6 +5,7 @@ from database.strategies.hana_strategy import HanaStrategy
 from database.strategies.postgresql_strategy import PostgreSQLStrategy
 from database.strategies.snowflake_strategy import SnowflakeStrategy
 from database.strategies.sqlite_strategy import SQLiteStrategy
+from llm.strategies.validated_llm_strategy import ValidatedLLMStrategy
 from models.query_result import QueryResult
 
 
@@ -47,6 +48,19 @@ def display_result(result: QueryResult) -> None:
         print(result.error)
 
 
+def create_llm() -> ValidatedLLMStrategy:
+    # Configure responses with exact outputs recorded in prompt_log.md.
+
+    llm = ValidatedLLMStrategy()
+
+    # Paste validated outputs here during the prompt-engineering step.
+    # llm.set_generate_sql_response("...")
+    # llm.set_fix_sql_response("...")
+    # llm.set_explain_result_response("...")
+
+    return llm
+
+
 def main() -> None:
     # Run the application console.
 
@@ -56,7 +70,7 @@ def main() -> None:
         print(f"Error: {error}")
         return
 
-    facade = ApplicationFacade(database=database, llm=None)
+    facade = ApplicationFacade(database=database, llm=create_llm())
 
     try:
         while True:

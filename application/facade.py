@@ -36,26 +36,46 @@ class ApplicationFacade:
         summary = None
 
         try:
-            # 1. Establish database connection
-            # 2. Retrieve database schema
-            # 3. Generate SQL using the LLM
-            # 4. Execute generated SQL
-            # 5. If execution fails, attempt SQL repair exactly once
-            # 6. Generate a summary of the results
-
+            # 1. Establish database connection and retrieve schema.
             self._database.connect()
+            schema = self._database.get_schema()
 
+            # 2. Generate and execute the original SQL.
+            sql = self._llm.generate_sql(question, schema)
+
+            try:
+                rows = self._database.execute_query(sql)
+            except DatabaseError as error:
+                # 3. Repair failed SQL exactly once, then execute it once.
+                sql = self._llm.fix_sql(
+                    question=question,
+                    schema=schema,
+                    broken_sql=sql,
+                    error_message=str(error),
+                )
+                rows = self._database.execute_query(sql)
+
+            # 4. Explain successful results.
+            summary = self._llm.explain_result(question, schema, sql, rows)
+
+            return QueryResult(
+                rows=rows,
+                sql=sql,
+                summary=summary,
+                error=None,
+            )
+
+        except (DatabaseError, LLMError) as error:
+            return QueryResult(
+                rows=rows,
+                sql=sql,
+                summary=summary,
+                error=str(error),
+            )
         except Exception as error:
             return QueryResult(
                 rows=rows,
                 sql=sql,
                 summary=summary,
-                error=str(error)
+                error=f"Unexpected application error: {error}",
             )
-
-        return QueryResult(
-            rows=rows,
-            sql=sql,
-            summary=summary,
-            error=None
-        )
