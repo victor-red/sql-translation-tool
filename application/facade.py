@@ -43,7 +43,7 @@ class ApplicationFacade:
             # 5. If execution fails, attempt SQL repair exactly once
             # 6. Generate a summary of the results
 
-            pass
+            self._database.connect()
 
         except Exception as error:
             return QueryResult(

@@ -51,3 +51,8 @@ class DatabaseStrategy(ABC):
         #     DatabaseError: If query execution fails.
         #
         pass
+
+    @abstractmethod
+    def close(self) -> None:
+        # Close the database connection and release its resources.
+        pass
