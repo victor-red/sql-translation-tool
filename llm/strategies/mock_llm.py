@@ -3,43 +3,44 @@ from typing import Any
 from llm.llm_strategy import LLMError, LLMStrategy
 
 
+# Paste your user inputs and externally validated AI outputs here.
+SCHEMA = "__PASTE_SCHEMA_USED_IN_YOUR_PROMPTS__"
+HAPPY_PATH_QUESTION = "__PASTE_HAPPY_PATH_USER_INPUT__"
+RETRY_QUESTION = "__PASTE_RETRY_USER_INPUT__"
+HAPPY_SQL_RESPONSE = "__PASTE_HAPPY_PATH_SQL_AI_OUTPUT__"
+BROKEN_SQL_RESPONSE = "__PASTE_EDGE_CASE_SQL_AI_OUTPUT__"
+FIXED_SQL_RESPONSE = "__PASTE_FIXED_SQL_AI_OUTPUT__"
+SUMMARY_RESPONSE = "__PASTE_EXPLAIN_RESULT_AI_OUTPUT__"
+
+
 class MockLLM(LLMStrategy):
     # Configurable LLM test double. It makes no HTTP calls.
 
     def __init__(self) -> None:
-        self.sql: str | None = None
-        self.fixed_sql: str | None = None
-        self.summary: str | None = None
-        self.error: str | None = None
-        self.last_fix_call: tuple[str, str, str, str] | None = None
+        self.generate_sql_response: str | None = None
+        self.fix_sql_response: str | None = None
+        self.explain_result_response: str | None = None
+        self.error_response: str | None = None
 
-    def set_sql(self, sql: str) -> None:
-        # Set the SQL returned by generate_sql().
+    def set_generate_sql_response(self, response: str) -> None:
+        self.generate_sql_response = response
 
-        self.sql = sql
+    def set_fix_sql_response(self, response: str) -> None:
+        self.fix_sql_response = response
 
-    def set_fixed_sql(self, sql: str) -> None:
-        # Set the SQL returned by fix_sql().
+    def set_explain_result_response(self, response: str) -> None:
+        self.explain_result_response = response
 
-        self.fixed_sql = sql
-
-    def set_summary(self, summary: str) -> None:
-        # Set the text returned by explain_result().
-
-        self.summary = summary
-
-    def set_error(self, message: str) -> None:
-        # Configure every LLM method to raise the same error.
-
-        self.error = message
+    def set_error_response(self, response: str) -> None:
+        self.error_response = response
 
     def generate_sql(self, question: str, schema: str) -> str:
         self._raise_error()
 
-        if self.sql is None:
+        if self.generate_sql_response is None:
             raise LLMError("SQL response is not configured.")
 
-        return self.sql
+        return self.generate_sql_response
 
     def fix_sql(
         self,
@@ -48,13 +49,12 @@ class MockLLM(LLMStrategy):
         broken_sql: str,
         error_message: str,
     ) -> str:
-        self.last_fix_call = (question, schema, broken_sql, error_message)
         self._raise_error()
 
-        if self.fixed_sql is None:
+        if self.fix_sql_response is None:
             raise LLMError("Fixed SQL response is not configured.")
 
-        return self.fixed_sql
+        return self.fix_sql_response
 
     def explain_result(
         self,
@@ -65,11 +65,11 @@ class MockLLM(LLMStrategy):
     ) -> str:
         self._raise_error()
 
-        if self.summary is None:
+        if self.explain_result_response is None:
             raise LLMError("Summary response is not configured.")
 
-        return self.summary
+        return self.explain_result_response
 
     def _raise_error(self) -> None:
-        if self.error is not None:
-            raise LLMError(self.error)
+        if self.error_response is not None:
+            raise LLMError(self.error_response)

@@ -5,7 +5,12 @@ from database.strategies.hana_strategy import HanaStrategy
 from database.strategies.postgresql_strategy import PostgreSQLStrategy
 from database.strategies.snowflake_strategy import SnowflakeStrategy
 from database.strategies.sqlite_strategy import SQLiteStrategy
-from llm.strategies.mock_llm import MockLLM
+from llm.strategies.mock_llm import (
+    FIXED_SQL_RESPONSE,
+    HAPPY_SQL_RESPONSE,
+    SUMMARY_RESPONSE,
+    MockLLM,
+)
 from models.query_result import QueryResult
 
 
@@ -52,15 +57,9 @@ def create_llm() -> MockLLM:
     # Configure responses with exact outputs recorded in prompt_log.md.
 
     llm = MockLLM()
-
-    # Paste the accepted happy-path AI output here.
-    # llm.set_sql("__PASTE_HAPPY_PATH_SQL_FROM_PROMPT_LOG__")
-
-    # Paste the accepted repair AI output here.
-    # llm.set_fixed_sql("__PASTE_REPAIRED_SQL_FROM_PROMPT_LOG__")
-
-    # Paste the accepted two-sentence AI summary here.
-    # llm.set_summary("__PASTE_SUMMARY_FROM_PROMPT_LOG__")
+    llm.set_generate_sql_response(HAPPY_SQL_RESPONSE)
+    llm.set_fix_sql_response(FIXED_SQL_RESPONSE)
+    llm.set_explain_result_response(SUMMARY_RESPONSE)
 
     return llm
 
