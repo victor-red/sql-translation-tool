@@ -644,7 +644,6 @@ Used in set_generate_sql_response (/llm/strategies/mock_llm.py at line 62). It i
 
 ## Interaction 13
 
-
 # Tool:
 ChatGPT (GPT 5.6 - Luna)
 
@@ -700,3 +699,123 @@ Accepted - The SQL was repaired successfully.
 
 # Used in:
 Used in set_fix_sql_response (/llm/strategies/mock_llm.py at line 65). It is the repaired SQL used by test_retry_uses_repaired_sql_after_database_failure (/tests/test_facade.py).
+
+## Interaction 14
+
+# Tool:
+ChatGPT (GPT 5.6 - Luna)
+
+# Prompt:
+USER INPUT: Show the price of every order from Europe.
+
+TABLE NAME : CUSTOMERS
+
+customer_id INTEGER PRIMARY KEY,
+company_name TEXT NOT NULL,
+contact_name TEXT NOT NULL,
+city TEXT NOT NULL,
+country TEXT NOT NULL
+
+TABLE NAME: ORDERS
+
+order_id INTEGER PRIMARY KEY,
+customer_id INTEGER NOT NULL,
+order_date TEXT NOT NULL,
+status TEXT NOT NULL,
+order_total REAL NOT NULL CHECK (order_total >= 0),
+FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+
+TABLE RELATIONSHIPS: CUSTOMER -> ORDERS
+
+Executed SQL:
+SELECT o.order_total
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE UPPER(c.country) IN (
+    'AUSTRIA', 'BELGIUM', 'BULGARIA', 'CROATIA', 'CYPRUS',
+    'CZECH REPUBLIC', 'DENMARK', 'ESTONIA', 'FINLAND', 'FRANCE',
+    'GERMANY', 'GREECE', 'HUNGARY', 'ICELAND', 'IRELAND', 'ITALY',
+    'LATVIA', 'LIECHTENSTEIN', 'LITHUANIA', 'LUXEMBOURG', 'MALTA',
+    'MONACO', 'MONTENEGRO', 'NETHERLANDS', 'NORTH MACEDONIA',
+    'NORWAY', 'POLAND', 'PORTUGAL', 'ROMANIA', 'SAN MARINO',
+    'SERBIA', 'SLOVAKIA', 'SLOVENIA', 'SPAIN', 'SWEDEN',
+    'SWITZERLAND', 'UNITED KINGDOM', 'VATICAN CITY'
+);
+
+DISPLAYED RESULT FROM SQL STATEMENT:
+[
+            {"order_total": 450.00},
+            {"order_total": 125.50},
+            {"order_total": 999.99},
+            {"order_total": 325.00},
+            {"order_total": 150.00},
+        ] 
+
+SYSTEM PROMPT: Summarize the business result in plain english, with a maximum of 2 or 3 sentences. Detail the displayed results based on the User's input, giving a brief, digestible insight.
+Examples: "X customer placed X orders which amount to X value."
+"X matching orders were found, their combined value is X. Their values range from X to X."
+
+# AI Output:
+"Five orders from customers in Europe were found, with a combined value of 2,050.49. Their individual values range from 125.50 to 999.99."
+
+# Your Action:
+Accepted - Even though it's simple, its purpose is just to be a brief summary so there is no need for complex reasoning or deep insights.
+
+# Used In:
+
+## Interaction 15
+
+# Tool:
+ChatGPT (GPT 5.6 - Luna)
+
+# Prompt:
+USER INPUT: Show shipped orders for the account named "Around the Horn".
+
+TABLE NAME : CUSTOMERS
+
+customer_id INTEGER PRIMARY KEY,
+company_name TEXT NOT NULL,
+contact_name TEXT NOT NULL,
+city TEXT NOT NULL,
+country TEXT NOT NULL
+
+TABLE NAME: ORDERS
+
+order_id INTEGER PRIMARY KEY,
+customer_id INTEGER NOT NULL,
+order_date TEXT NOT NULL,
+status TEXT NOT NULL,
+order_total REAL NOT NULL CHECK (order_total >= 0),
+FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+
+TABLE RELATIONSHIPS: CUSTOMER -> ORDERS
+
+Executed SQL:
+SELECT o.order_id, o.customer_id, o.order_date, o.status, o.order_total
+FROM ORDERS o
+JOIN CUSTOMERS c ON o.customer_id = c.customer_id
+WHERE UPPER(c.company_name) = UPPER('Around the Horn')
+AND UPPER(o.status) = UPPER('shipped');
+
+DISPLAYED RESULT FROM SQL STATEMENT:
+[
+            {
+                "order_id": 6,
+                "customer_id": 4,
+                "order_date": "2026-10-21",
+                "status": "SHIPPED",
+                "order_total": 999.99,
+            }
+        ]
+
+SYSTEM PROMPT: Summarize the business result in plain english, with a maximum of 2 or 3 sentences. Detail the displayed results based on the User's input, giving a brief, digestible insight.
+Examples: "X customer placed X orders which amount to X value."
+"X matching orders were found, their combined value is X. Their values range from X to X."
+
+# AI Output:
+Around the Horn has 1 shipped order, with a total value of 999.99. The order (ID: 6) was placed on October 21, 2026.
+
+# Your Action:
+Accepted - Even though it's simple, its purpose is just to be a brief summary so there is no need for complex reasoning or deep insights.
+
+# Used In:
