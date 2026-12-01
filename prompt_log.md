@@ -1,45 +1,45 @@
 # Prompt Log
 
-> Replace every placeholder below with a real external AI interaction before
-> submission. The SQL configured in `tests/test_facade.py` and `main.py` must
-> appear verbatim in an **AI Output** section below.
+> Replace every placeholder with a real external AI interaction before
+> submission. Every SQL string configured with `set_sql()` or `set_fixed_sql()`
+> must appear verbatim in an **AI Output** section below.
 
 ## 1. Schema representation
 
-- **Tool:** TODO
-- **Prompt:** TODO
-- **AI Output:** TODO
-- **Your Action:** TODO
-- **Used in:** Schema supplied to `generate_sql()`, `fix_sql()`, and `explain_result()`.
+- **Tool:** __PASTE_TOOL__
+- **Prompt:** __PASTE_FULL_SCHEMA_REPRESENTATION_AND_PROMPT__
+- **AI Output:** __PASTE_AI_OUTPUT__
+- **Your Action:** __PASTE_ACTION_AND_REASON__
+- **Used in:** Copy the schema representation from this prompt into `SCHEMA` in `tests/test_facade.py`.
 
 ## 2. `generate_sql()` happy path
 
-- **Tool:** TODO
-- **Prompt:** TODO
-- **AI Output:** `__PASTE_GENERATE_SQL_OUTPUT_FROM_PROMPT_LOG__`
-- **Your Action:** TODO
-- **Used in:** `GENERATED_SQL` in `tests/test_facade.py` and `create_llm()` in `main.py`.
+- **Tool:** __PASTE_TOOL__
+- **Prompt:** __PASTE_FULL_PROMPT_WITH_HAPPY_QUESTION__
+- **AI Output:** `__PASTE_HAPPY_PATH_SQL_FROM_PROMPT_LOG__`
+- **Your Action:** __PASTE_ACTION_AND_REASON__
+- **Used in:** `HAPPY_SQL` passed to `set_sql()` in `test_happy_path_returns_rows_sql_and_summary()` and `create_llm()`.
 
 ## 3. `generate_sql()` edge case
 
-- **Tool:** TODO
-- **Prompt:** TODO
-- **AI Output:** TODO
-- **Your Action:** TODO
-- **Used in:** TODO
+- **Tool:** __PASTE_TOOL__
+- **Prompt:** __PASTE_FULL_PROMPT_WITH_RETRY_QUESTION__
+- **AI Output:** `__PASTE_BROKEN_SQL_FROM_PROMPT_LOG__`
+- **Your Action:** __PASTE_ACTION_AND_REASON__
+- **Used in:** `BROKEN_SQL` passed to `set_sql()` in `test_retry_uses_repaired_sql_after_database_failure()`.
 
 ## 4. `fix_sql()` design
 
-- **Tool:** TODO
-- **Prompt:** TODO
-- **AI Output:** `__PASTE_REPAIRED_SQL_OUTPUT_FROM_PROMPT_LOG__`
-- **Your Action:** TODO
-- **Used in:** `REPAIRED_SQL` in `tests/test_facade.py` and `create_llm()` in `main.py`.
+- **Tool:** __PASTE_TOOL__
+- **Prompt:** __PASTE_FULL_REPAIR_PROMPT_WITH_BROKEN_SQL_AND_DB_ERROR__
+- **AI Output:** `__PASTE_REPAIRED_SQL_FROM_PROMPT_LOG__`
+- **Your Action:** __PASTE_ACTION_AND_REASON__
+- **Used in:** `FIXED_SQL` passed to `set_fixed_sql()` in retry tests and `create_llm()`.
 
 ## 5. `explain_result()` design
 
-- **Tool:** TODO
-- **Prompt:** TODO
-- **AI Output:** `__PASTE_TWO_SENTENCE_SUMMARY_FROM_PROMPT_LOG__`
-- **Your Action:** TODO
-- **Used in:** `SUMMARY` in `tests/test_facade.py` and `create_llm()` in `main.py`.
+- **Tool:** __PASTE_TOOL__
+- **Prompt:** __PASTE_FULL_SUMMARY_PROMPT__
+- **AI Output:** `__PASTE_SUMMARY_FROM_PROMPT_LOG__`
+- **Your Action:** __PASTE_ACTION_AND_REASON__
+- **Used in:** `SUMMARY` passed to `set_summary()` in tests and `create_llm()`.

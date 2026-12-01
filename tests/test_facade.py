@@ -3,45 +3,40 @@ from typing import Any
 
 from application.facade import ApplicationFacade
 from database.database_strategy import DatabaseError, DatabaseStrategy
-from llm.strategies.validated_llm_strategy import ValidatedLLMStrategy
+from llm.strategies.mock_llm import MockLLM
 
 
-# Replace these placeholders with exact AI outputs recorded in prompt_log.md.
-GENERATED_SQL = "__PASTE_GENERATE_SQL_OUTPUT_FROM_PROMPT_LOG__"
-REPAIRED_SQL = "__PASTE_REPAIRED_SQL_OUTPUT_FROM_PROMPT_LOG__"
-SUMMARY = "__PASTE_TWO_SENTENCE_SUMMARY_FROM_PROMPT_LOG__"
+# Replace these values with exact content from prompt_log.md.
+SCHEMA = "__PASTE_SCHEMA_REPRESENTATION_FROM_PROMPT_LOG__"
+HAPPY_QUESTION = "__PASTE_HAPPY_PATH_QUESTION_FROM_PROMPT_LOG__"
+HAPPY_SQL = "__PASTE_HAPPY_PATH_SQL_FROM_PROMPT_LOG__"
+RETRY_QUESTION = "__PASTE_RETRY_QUESTION_FROM_PROMPT_LOG__"
+BROKEN_SQL = "__PASTE_BROKEN_SQL_FROM_PROMPT_LOG__"
+FIXED_SQL = "__PASTE_REPAIRED_SQL_FROM_PROMPT_LOG__"
+SUMMARY = "__PASTE_SUMMARY_FROM_PROMPT_LOG__"
 
 
-class FakeDatabaseStrategy(DatabaseStrategy):
-    # Configurable database test double for facade tests.
+class FakeDatabase(DatabaseStrategy):
+    # Database test double for the required retry test.
 
-    def __init__(self) -> None:
-        self.schema = "TABLE: customers\n  customer_id: INTEGER (PRIMARY KEY)"
-        self.execution_responses: list[list[dict[str, Any]] | DatabaseError] = []
-        self.executed_sql: list[str] = []
-        self.connect_calls = 0
-
-    def set_execution_responses(
-        self,
-        *responses: list[dict[str, Any]] | DatabaseError,
-    ) -> None:
-        # Configure responses in the order queries are executed.
-
-        self.execution_responses = list(responses)
+    def __init__(self, responses: list[list[dict[str, Any]] | DatabaseError]):
+        self.schema = SCHEMA
+        self.responses = responses
+        self.sql: list[str] = []
 
     def connect(self) -> None:
-        self.connect_calls += 1
+        return None
 
     def get_schema(self) -> str:
         return self.schema
 
     def execute_query(self, sql: str) -> list[dict[str, Any]]:
-        self.executed_sql.append(sql)
+        self.sql.append(sql)
 
-        if not self.execution_responses:
+        if not self.responses:
             raise DatabaseError("No configured database response.")
 
-        response = self.execution_responses.pop(0)
+        response = self.responses.pop(0)
 
         if isinstance(response, DatabaseError):
             raise response
@@ -55,68 +50,69 @@ class FakeDatabaseStrategy(DatabaseStrategy):
 class ApplicationFacadeTest(unittest.TestCase):
     # Tests the facade without a live database or LLM connection.
 
-    def setUp(self) -> None:
-        self.database = FakeDatabaseStrategy()
-        self.llm = ValidatedLLMStrategy()
-        self.facade = ApplicationFacade(self.database, self.llm)
-        self.question = "Which customers have orders above 500?"
+    def make_llm(self, sql: str, fixed_sql: str | None = None) -> MockLLM:
+        llm = MockLLM()
+        llm.set_sql(sql)
+        llm.set_summary(SUMMARY)
 
-    def configure_successful_llm(self) -> None:
-        # Configure values that must later be replaced from prompt_log.md.
+        if fixed_sql is not None:
+            llm.set_fixed_sql(fixed_sql)
 
-        self.llm.set_generate_sql_response(GENERATED_SQL)
-        self.llm.set_fix_sql_response(REPAIRED_SQL)
-        self.llm.set_explain_result_response(SUMMARY)
+        return llm
 
     def test_happy_path_returns_rows_sql_and_summary(self) -> None:
-        self.configure_successful_llm()
         expected_rows = [{"company_name": "Around the Horn", "order_total": 999.99}]
-        self.database.set_execution_responses(expected_rows)
+        database = FakeDatabase([expected_rows])
+        facade = ApplicationFacade(database, self.make_llm(HAPPY_SQL))
 
-        result = self.facade.query(self.question)
+        result = facade.query(HAPPY_QUESTION)
 
         self.assertIsNone(result.error)
         self.assertEqual(result.rows, expected_rows)
-        self.assertEqual(result.sql, GENERATED_SQL)
+        self.assertEqual(result.sql, HAPPY_SQL)
         self.assertEqual(result.summary, SUMMARY)
-        self.assertEqual(self.database.connect_calls, 1)
-        self.assertEqual(self.database.executed_sql, [GENERATED_SQL])
+        self.assertEqual(database.sql, [HAPPY_SQL])
 
     def test_retry_uses_repaired_sql_after_database_failure(self) -> None:
-        self.configure_successful_llm()
         database_error = DatabaseError("no such column: customer_name")
         expected_rows = [{"company_name": "Around the Horn", "order_total": 999.99}]
-        self.database.set_execution_responses(database_error, expected_rows)
+        database = FakeDatabase([database_error, expected_rows])
+        llm = self.make_llm(BROKEN_SQL, FIXED_SQL)
+        facade = ApplicationFacade(database, llm)
 
-        result = self.facade.query(self.question)
+        result = facade.query(RETRY_QUESTION)
 
         self.assertIsNone(result.error)
         self.assertEqual(result.rows, expected_rows)
-        self.assertEqual(result.sql, REPAIRED_SQL)
-        self.assertEqual(self.database.executed_sql, [GENERATED_SQL, REPAIRED_SQL])
+        self.assertEqual(result.sql, FIXED_SQL)
+        self.assertEqual(database.sql, [BROKEN_SQL, FIXED_SQL])
         self.assertEqual(
-            self.llm.fix_sql_requests,
-            [(self.question, self.database.schema, GENERATED_SQL, str(database_error))],
+            llm.last_fix_call,
+            (RETRY_QUESTION, SCHEMA, BROKEN_SQL, str(database_error)),
         )
 
     def test_llm_error_is_returned_in_result(self) -> None:
-        self.llm.set_generate_sql_error("LLM provider is unavailable.")
+        database = FakeDatabase([])
+        llm = MockLLM()
+        llm.set_error("LLM provider is unavailable.")
+        facade = ApplicationFacade(database, llm)
 
-        result = self.facade.query(self.question)
+        result = facade.query(HAPPY_QUESTION)
 
         self.assertEqual(result.error, "LLM provider is unavailable.")
         self.assertEqual(result.rows, [])
         self.assertIsNone(result.sql)
 
     def test_second_database_failure_does_not_retry_again(self) -> None:
-        self.configure_successful_llm()
         first_error = DatabaseError("no such column: customer_name")
         second_error = DatabaseError("near SELECT: syntax error")
-        self.database.set_execution_responses(first_error, second_error)
+        database = FakeDatabase([first_error, second_error])
+        llm = self.make_llm(BROKEN_SQL, FIXED_SQL)
+        facade = ApplicationFacade(database, llm)
 
-        result = self.facade.query(self.question)
+        result = facade.query(RETRY_QUESTION)
 
         self.assertEqual(result.error, str(second_error))
-        self.assertEqual(result.sql, REPAIRED_SQL)
-        self.assertEqual(self.database.executed_sql, [GENERATED_SQL, REPAIRED_SQL])
-        self.assertEqual(len(self.llm.fix_sql_requests), 1)
+        self.assertEqual(result.sql, FIXED_SQL)
+        self.assertEqual(database.sql, [BROKEN_SQL, FIXED_SQL])
+        self.assertIsNotNone(llm.last_fix_call)

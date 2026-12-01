@@ -5,7 +5,7 @@ from database.strategies.hana_strategy import HanaStrategy
 from database.strategies.postgresql_strategy import PostgreSQLStrategy
 from database.strategies.snowflake_strategy import SnowflakeStrategy
 from database.strategies.sqlite_strategy import SQLiteStrategy
-from llm.strategies.validated_llm_strategy import ValidatedLLMStrategy
+from llm.strategies.mock_llm import MockLLM
 from models.query_result import QueryResult
 
 
@@ -48,15 +48,19 @@ def display_result(result: QueryResult) -> None:
         print(result.error)
 
 
-def create_llm() -> ValidatedLLMStrategy:
+def create_llm() -> MockLLM:
     # Configure responses with exact outputs recorded in prompt_log.md.
 
-    llm = ValidatedLLMStrategy()
+    llm = MockLLM()
 
-    # Paste validated outputs here during the prompt-engineering step.
-    # llm.set_generate_sql_response("...")
-    # llm.set_fix_sql_response("...")
-    # llm.set_explain_result_response("...")
+    # Paste the accepted happy-path AI output here.
+    # llm.set_sql("__PASTE_HAPPY_PATH_SQL_FROM_PROMPT_LOG__")
+
+    # Paste the accepted repair AI output here.
+    # llm.set_fixed_sql("__PASTE_REPAIRED_SQL_FROM_PROMPT_LOG__")
+
+    # Paste the accepted two-sentence AI summary here.
+    # llm.set_summary("__PASTE_SUMMARY_FROM_PROMPT_LOG__")
 
     return llm
 
