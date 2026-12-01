@@ -1,14 +1,11 @@
 from application.facade import ApplicationFacade
 from database.database_strategy import DatabaseError, DatabaseStrategy
 from database.setup import setup_database
-from database.strategies.hana_strategy import HanaStrategy
-from database.strategies.postgresql_strategy import PostgreSQLStrategy
-from database.strategies.snowflake_strategy import SnowflakeStrategy
 from database.strategies.sqlite_strategy import SQLiteStrategy
 from llm.strategies.mock_llm import (
     FIXED_SQL_RESPONSE,
     HAPPY_SQL_RESPONSE,
-    SUMMARY_RESPONSE,
+    HAPPY_SUMMARY_RESPONSE,
     MockLLM,
 )
 from models.query_result import QueryResult
@@ -52,11 +49,11 @@ def select_database() -> DatabaseStrategy:
         database_path = setup_database()
         return SQLiteStrategy(str(database_path))
     if choice == "2":
-        return HanaStrategy()
+        raise DatabaseError("SAP HANA backend is not implemented.")
     if choice == "3":
-        return PostgreSQLStrategy()
+        raise DatabaseError("PostgreSQL backend is not implemented.")
     if choice == "4":
-        return SnowflakeStrategy()
+        raise DatabaseError("Snowflake backend is not implemented.")
 
     raise DatabaseError("Invalid database selection.")
 
@@ -82,7 +79,7 @@ def create_llm() -> MockLLM:
     llm = MockLLM()
     llm.set_generate_sql_response(HAPPY_SQL_RESPONSE)
     llm.set_fix_sql_response(FIXED_SQL_RESPONSE)
-    llm.set_explain_result_response(SUMMARY_RESPONSE)
+    llm.set_explain_result_response(HAPPY_SUMMARY_RESPONSE)
 
     return llm
 

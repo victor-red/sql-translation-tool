@@ -47,7 +47,14 @@ FROM ORDERS o
 JOIN CUSTOMERS c ON o.customer_id = c.customer_id
 WHERE UPPER(c.company_name) = UPPER('Around the Horn')
 AND UPPER(o.status) = UPPER('shipped');"""
-SUMMARY_RESPONSE = "__PASTE_EXPLAIN_RESULT_AI_OUTPUT__"
+HAPPY_SUMMARY_RESPONSE = (
+    '"Five orders from customers in Europe were found, with a combined value '
+    'of 2,050.49. Their individual values range from 125.50 to 999.99."'
+)
+RETRY_SUMMARY_RESPONSE = (
+    "Around the Horn has 1 shipped order, with a total value of 999.99. "
+    "The order (ID: 6) was placed on October 21, 2026."
+)
 
 
 class MockLLM(LLMStrategy):

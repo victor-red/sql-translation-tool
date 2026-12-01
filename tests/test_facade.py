@@ -8,9 +8,10 @@ from llm.strategies.mock_llm import (
     FIXED_SQL_RESPONSE,
     HAPPY_PATH_QUESTION,
     HAPPY_SQL_RESPONSE,
+    HAPPY_SUMMARY_RESPONSE,
     RETRY_QUESTION,
+    RETRY_SUMMARY_RESPONSE,
     SCHEMA,
-    SUMMARY_RESPONSE,
     MockLLM,
 )
 
@@ -61,7 +62,7 @@ class ApplicationFacadeTest(unittest.TestCase):
         database = FakeDatabase(expected_rows)
         llm = MockLLM()
         llm.set_generate_sql_response(HAPPY_SQL_RESPONSE)
-        llm.set_explain_result_response(SUMMARY_RESPONSE)
+        llm.set_explain_result_response(HAPPY_SUMMARY_RESPONSE)
         facade = ApplicationFacade(database, llm)
 
         result = facade.query(HAPPY_PATH_QUESTION)
@@ -69,7 +70,7 @@ class ApplicationFacadeTest(unittest.TestCase):
         self.assertIsNone(result.error)
         self.assertEqual(result.rows, expected_rows)
         self.assertEqual(result.sql, HAPPY_SQL_RESPONSE)
-        self.assertEqual(result.summary, SUMMARY_RESPONSE)
+        self.assertEqual(result.summary, HAPPY_SUMMARY_RESPONSE)
 
     def test_retry_uses_repaired_sql_after_database_failure(self) -> None:
         database_error = DatabaseError(
@@ -88,7 +89,7 @@ class ApplicationFacadeTest(unittest.TestCase):
         llm = MockLLM()
         llm.set_generate_sql_response(BROKEN_SQL_RESPONSE)
         llm.set_fix_sql_response(FIXED_SQL_RESPONSE)
-        llm.set_explain_result_response(SUMMARY_RESPONSE)
+        llm.set_explain_result_response(RETRY_SUMMARY_RESPONSE)
         facade = ApplicationFacade(database, llm)
 
         result = facade.query(RETRY_QUESTION)
@@ -96,6 +97,7 @@ class ApplicationFacadeTest(unittest.TestCase):
         self.assertIsNone(result.error)
         self.assertEqual(result.rows, expected_rows)
         self.assertEqual(result.sql, FIXED_SQL_RESPONSE)
+        self.assertEqual(result.summary, RETRY_SUMMARY_RESPONSE)
         self.assertEqual(
             database.executed_sql,
             [BROKEN_SQL_RESPONSE, FIXED_SQL_RESPONSE],
