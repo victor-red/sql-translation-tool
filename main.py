@@ -14,6 +14,29 @@ from llm.strategies.mock_llm import (
 from models.query_result import QueryResult
 
 
+def display_rows(rows: list[dict]) -> None:
+    if not rows:
+        print("No rows returned.")
+        return
+
+    columns = list(rows[0].keys())
+    widths = {
+        column: max(len(column), *(len(str(row.get(column, ""))) for row in rows))
+        for column in columns
+    }
+
+    print(" | ".join(column.ljust(widths[column]) for column in columns))
+    print("-+-".join("-" * widths[column] for column in columns))
+
+    for row in rows:
+        print(
+            " | ".join(
+                str(row.get(column, "")).ljust(widths[column])
+                for column in columns
+            )
+        )
+
+
 def select_database() -> DatabaseStrategy:
     # Ask the user which database backend to use.
 
@@ -44,7 +67,7 @@ def display_result(result: QueryResult) -> None:
     print("\nExecuted SQL:")
     print(result.sql or "No SQL executed.")
     print("\nRows:")
-    print(result.rows)
+    display_rows(result.rows)
     print("\nSummary:")
     print(result.summary or "No summary available.")
 

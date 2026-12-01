@@ -51,7 +51,22 @@ class ApplicationFacadeTest(unittest.TestCase):
     # Tests the facade without a live database or LLM connection.
 
     def test_happy_path_returns_rows_sql_and_summary(self) -> None:
-        expected_rows = [{"company_name": "Around the Horn", "order_total": 999.99}]
+        expected_rows = [
+            {
+                "order_id": 1,
+                "customer_id": 1,
+                "order_date": "2026-10-01",
+                "status": "SHIPPED",
+                "order_total": 450.00,
+            },
+            {
+                "order_id": 2,
+                "customer_id": 1,
+                "order_date": "2026-10-12",
+                "status": "SHIPPED",
+                "order_total": 125.50,
+            },
+        ]
         database = FakeDatabase(expected_rows)
         llm = MockLLM()
         llm.set_generate_sql_response(HAPPY_SQL_RESPONSE)

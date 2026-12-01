@@ -3,24 +3,34 @@ from typing import Any
 from llm.llm_strategy import LLMError, LLMStrategy
 
 
-# Paste your user inputs and externally validated AI outputs here.
-SCHEMA = ''' customer_id INTEGER PRIMARY KEY,
-                company_name TEXT NOT NULL,
-                contact_name TEXT NOT NULL,
-                city TEXT NOT NULL,
-                country TEXT NOT NULL
+# Values accepted in the final happy-path interaction in prompt_log.md.
+SCHEMA = """TABLE NAME : CUSTOMERS
 
-ORDERS TABLE
+customer_id INTEGER PRIMARY KEY,
+company_name TEXT NOT NULL,
+contact_name TEXT NOT NULL,
+city TEXT NOT NULL,
+country TEXT NOT NULL
 
-                order_id INTEGER PRIMARY KEY,
-                customer_id INTEGER NOT NULL,
-                order_date TEXT NOT NULL,
-                status TEXT NOT NULL,
-                order_total REAL NOT NULL CHECK (order_total >= 0),
-                FOREIGN KEY (customer_id) REFERENCES '''
-HAPPY_PATH_QUESTION = "__PASTE_HAPPY_PATH_USER_INPUT__"
+TABLE NAME: ORDERS
+
+order_id INTEGER PRIMARY KEY,
+customer_id INTEGER NOT NULL,
+order_date TEXT NOT NULL,
+status TEXT NOT NULL,
+order_total REAL NOT NULL CHECK (order_total >= 0),
+FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+
+TABLE RELATIONSHIPS: CUSTOMER -> ORDERS"""
+HAPPY_PATH_QUESTION = (
+    "I want to see all the shipped orders placed by Alfreds Futterkiste."
+)
 RETRY_QUESTION = "__PASTE_RETRY_USER_INPUT__"
-HAPPY_SQL_RESPONSE = "__PASTE_HAPPY_PATH_SQL_AI_OUTPUT__"
+HAPPY_SQL_RESPONSE = """SELECT o.order_id, o.customer_id, o.order_date, o.status, o.order_total
+FROM ORDERS o
+INNER JOIN CUSTOMERS c ON o.customer_id = c.customer_id
+WHERE UPPER(c.company_name) = UPPER('Alfreds Futterkiste')
+AND UPPER(o.status) = UPPER('Shipped');"""
 BROKEN_SQL_RESPONSE = "__PASTE_EDGE_CASE_SQL_AI_OUTPUT__"
 FIXED_SQL_RESPONSE = "__PASTE_FIXED_SQL_AI_OUTPUT__"
 SUMMARY_RESPONSE = "__PASTE_EXPLAIN_RESULT_AI_OUTPUT__"
