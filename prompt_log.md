@@ -475,7 +475,7 @@ WHERE UPPER(c.country) IN (
 Accepted - Although the method the model used to achieve "Europe" without a continent field is a bit odd, so I'm not too sure about it.
 
 # Used in:
-Used in set_generate_sql_response (/llm/strategies/mock_llm.py at line 38). It is the happy path prompt/SQL.
+Used in set_generate_sql_response (/llm/strategies/mock_llm.py at line 62). It is the happy path prompt/SQL.
 
 ## Interaction 10
 
@@ -640,7 +640,7 @@ AND UPPER(o.status) = UPPER('shipped');
 Declined - The SQL is deliberately wrong and to be tested with the repair prompt.
 
 # Used in:
-Nowhere.
+Used in set_generate_sql_response (/llm/strategies/mock_llm.py at line 62). It is the deliberately broken SQL used by test_retry_uses_repaired_sql_after_database_failure (/tests/test_facade.py).
 
 ## Interaction 13
 
@@ -699,4 +699,4 @@ AND UPPER(o.status) = UPPER('shipped');
 Accepted - The SQL was repaired successfully.
 
 # Used in:
-Nowhere.
+Used in set_fix_sql_response (/llm/strategies/mock_llm.py at line 65). It is the repaired SQL used by test_retry_uses_repaired_sql_after_database_failure (/tests/test_facade.py).

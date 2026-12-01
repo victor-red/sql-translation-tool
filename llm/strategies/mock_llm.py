@@ -22,17 +22,31 @@ order_total REAL NOT NULL CHECK (order_total >= 0),
 FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
 
 TABLE RELATIONSHIPS: CUSTOMER -> ORDERS"""
-HAPPY_PATH_QUESTION = (
-    "I want to see all the shipped orders placed by Alfreds Futterkiste."
-)
-RETRY_QUESTION = "__PASTE_RETRY_USER_INPUT__"
-HAPPY_SQL_RESPONSE = """SELECT o.order_id, o.customer_id, o.order_date, o.status, o.order_total
+HAPPY_PATH_QUESTION = "Show the price of every order from Europe."
+RETRY_QUESTION = 'Show shipped orders for the account named "Around the Horn".'
+HAPPY_SQL_RESPONSE = """SELECT o.order_total
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE UPPER(c.country) IN (
+    'AUSTRIA', 'BELGIUM', 'BULGARIA', 'CROATIA', 'CYPRUS',
+    'CZECH REPUBLIC', 'DENMARK', 'ESTONIA', 'FINLAND', 'FRANCE',
+    'GERMANY', 'GREECE', 'HUNGARY', 'ICELAND', 'IRELAND', 'ITALY',
+    'LATVIA', 'LIECHTENSTEIN', 'LITHUANIA', 'LUXEMBOURG', 'MALTA',
+    'MONACO', 'MONTENEGRO', 'NETHERLANDS', 'NORTH MACEDONIA',
+    'NORWAY', 'POLAND', 'PORTUGAL', 'ROMANIA', 'SAN MARINO',
+    'SERBIA', 'SLOVAKIA', 'SLOVENIA', 'SPAIN', 'SWEDEN',
+    'SWITZERLAND', 'UNITED KINGDOM', 'VATICAN CITY'
+);"""
+BROKEN_SQL_RESPONSE = """SELECT o.order_id, o.customer_id, o.order_date, o.status, o.total_amount
 FROM ORDERS o
-INNER JOIN CUSTOMERS c ON o.customer_id = c.customer_id
-WHERE UPPER(c.company_name) = UPPER('Alfreds Futterkiste')
-AND UPPER(o.status) = UPPER('Shipped');"""
-BROKEN_SQL_RESPONSE = "__PASTE_EDGE_CASE_SQL_AI_OUTPUT__"
-FIXED_SQL_RESPONSE = "__PASTE_FIXED_SQL_AI_OUTPUT__"
+JOIN CUSTOMERS c ON o.customer_id = c.customer_id
+WHERE UPPER(c.company_name) = UPPER('Around the Horn')
+AND UPPER(o.status) = UPPER('shipped');"""
+FIXED_SQL_RESPONSE = """SELECT o.order_id, o.customer_id, o.order_date, o.status, o.order_total
+FROM ORDERS o
+JOIN CUSTOMERS c ON o.customer_id = c.customer_id
+WHERE UPPER(c.company_name) = UPPER('Around the Horn')
+AND UPPER(o.status) = UPPER('shipped');"""
 SUMMARY_RESPONSE = "__PASTE_EXPLAIN_RESULT_AI_OUTPUT__"
 
 

@@ -52,20 +52,11 @@ class ApplicationFacadeTest(unittest.TestCase):
 
     def test_happy_path_returns_rows_sql_and_summary(self) -> None:
         expected_rows = [
-            {
-                "order_id": 1,
-                "customer_id": 1,
-                "order_date": "2026-10-01",
-                "status": "SHIPPED",
-                "order_total": 450.00,
-            },
-            {
-                "order_id": 2,
-                "customer_id": 1,
-                "order_date": "2026-10-12",
-                "status": "SHIPPED",
-                "order_total": 125.50,
-            },
+            {"order_total": 450.00},
+            {"order_total": 125.50},
+            {"order_total": 999.99},
+            {"order_total": 325.00},
+            {"order_total": 150.00},
         ]
         database = FakeDatabase(expected_rows)
         llm = MockLLM()
@@ -81,8 +72,18 @@ class ApplicationFacadeTest(unittest.TestCase):
         self.assertEqual(result.summary, SUMMARY_RESPONSE)
 
     def test_retry_uses_repaired_sql_after_database_failure(self) -> None:
-        database_error = DatabaseError("no such column: customer_name")
-        expected_rows = [{"company_name": "Around the Horn", "order_total": 999.99}]
+        database_error = DatabaseError(
+            "SQLite query execution failed: no such column: o.total_amount"
+        )
+        expected_rows = [
+            {
+                "order_id": 6,
+                "customer_id": 4,
+                "order_date": "2026-10-21",
+                "status": "SHIPPED",
+                "order_total": 999.99,
+            }
+        ]
         database = FakeDatabase(expected_rows, first_error=database_error)
         llm = MockLLM()
         llm.set_generate_sql_response(BROKEN_SQL_RESPONSE)
