@@ -4,7 +4,20 @@ from llm.llm_strategy import LLMError, LLMStrategy
 
 
 # Paste your user inputs and externally validated AI outputs here.
-SCHEMA = "__PASTE_SCHEMA_USED_IN_YOUR_PROMPTS__"
+SCHEMA = ''' customer_id INTEGER PRIMARY KEY,
+                company_name TEXT NOT NULL,
+                contact_name TEXT NOT NULL,
+                city TEXT NOT NULL,
+                country TEXT NOT NULL
+
+ORDERS TABLE
+
+                order_id INTEGER PRIMARY KEY,
+                customer_id INTEGER NOT NULL,
+                order_date TEXT NOT NULL,
+                status TEXT NOT NULL,
+                order_total REAL NOT NULL CHECK (order_total >= 0),
+                FOREIGN KEY (customer_id) REFERENCES '''
 HAPPY_PATH_QUESTION = "__PASTE_HAPPY_PATH_USER_INPUT__"
 RETRY_QUESTION = "__PASTE_RETRY_USER_INPUT__"
 HAPPY_SQL_RESPONSE = "__PASTE_HAPPY_PATH_SQL_AI_OUTPUT__"
